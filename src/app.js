@@ -18,14 +18,14 @@
    CODE STRUCTURE:
    ─────────────────
    Section 1: App State (our data)
-   Section 2: DOM References (HTML elements)
+   Section 2: DOM References (HTML elements)  ← inside initApp()
    Section 3: localStorage (saving/loading)
    Section 4: Task CRUD (Create, Read, Update, Delete)
    Section 5: Filtering & Searching
    Section 6: Rendering (building the UI)
    Section 7: Drag & Drop
    Section 8: Theme Toggle
-   Section 9: Event Listeners (connecting everything)
+   Section 9: Event Listeners (connecting everything) ← inside initApp()
    Section 10: Initialization (starting the app)
    ============================================ */
 
@@ -56,40 +56,19 @@ let draggedTaskId = null;
 // ============================================
 // SECTION 2: DOM REFERENCES (HTML Elements)
 // ============================================
-// We use document.getElementById() to get a reference
-// to each HTML element we need to interact with.
+// We declare these variables here (with "let") but fill them
+// INSIDE initApp() — because the HTML elements don't exist yet
+// when this script first loads.
 //
-// WHY? So we can:
-// - Read what the user typed (input.value)
-// - Add content (element.innerHTML)
-// - Show/hide elements (element.classList)
-// - Listen for events (element.addEventListener)
+// WHY "let" instead of "const"?
+// Because we assign them later in initApp(). "const" can't be
+// reassigned after it's first set.
 
-// --- Form elements (where user adds new tasks) ---
-const taskForm = document.getElementById('task-form');
-const taskInput = document.getElementById('task-input');
-const prioritySelect = document.getElementById('priority-select');
-const categorySelect = document.getElementById('category-select');
-const dueDateInput = document.getElementById('due-date-input');
-
-// --- Task display area ---
-const taskList = document.getElementById('task-list');
-const emptyState = document.getElementById('empty-state');
-
-// --- Filter elements ---
-const searchInput = document.getElementById('search-input');
-const filterStatus = document.getElementById('filter-status');
-const filterPriority = document.getElementById('filter-priority');
-const filterCategory = document.getElementById('filter-category');
-
-// --- Stats display ---
-const totalCount = document.getElementById('total-count');
-const activeCount = document.getElementById('active-count');
-const completedCount = document.getElementById('completed-count');
-
-// --- Action buttons ---
-const themeToggle = document.getElementById('theme-toggle');
-const clearCompletedBtn = document.getElementById('clear-completed');
+let taskForm, taskInput, prioritySelect, categorySelect, dueDateInput;
+let taskList, emptyState;
+let searchInput, filterStatus, filterPriority, filterCategory;
+let totalCount, activeCount, completedCount;
+let themeToggle, clearCompletedBtn;
 
 
 // ============================================
@@ -363,7 +342,7 @@ function createTaskElement(task) {
   // - 'glass rounded-xl p-4' = glassmorphism card style
   // - 'task-enter' = slide-in animation
   // - 'task-completed' = adds strikethrough if completed
-  taskEl.className = `glass rounded-xl p-4 transition-all duration-300 hover:scale-[1.01] task-enter ${task.completed ? 'task-completed' : ''}`;
+  taskEl.className = 'glass rounded-xl p-4 transition-all duration-300 hover:scale-[1.01] task-enter ' + (task.completed ? 'task-completed' : '');
 
   // Store the task's ID on the element (for drag & drop)
   taskEl.dataset.taskId = task.id;
@@ -372,147 +351,136 @@ function createTaskElement(task) {
   taskEl.draggable = true;
 
   // --- Build the inner HTML ---
-  // Template literals (backticks ``) let us embed variables
-  // using ${variable} syntax. This is MUCH easier than
-  // string concatenation with + signs!
+  // We build the HTML string step by step for clarity
 
   // Determine the priority badge class
-  const priorityClass = `priority-${task.priority}`;
+  var priorityClass = 'priority-' + task.priority;
 
   // Determine the category emoji
-  const categoryEmojis = {
+  var categoryEmojis = {
     work: '💼',
     personal: '👤',
     health: '💪',
     education: '📚'
   };
-  const categoryEmoji = categoryEmojis[task.category] || '📌';
+  var categoryEmoji = categoryEmojis[task.category] || '📌';
 
   // Format the due date (if it exists)
-  let dueDateHTML = '';
+  var dueDateHTML = '';
   if (task.dueDate) {
     // Check if the task is overdue
-    const today = new Date();
+    var today = new Date();
     today.setHours(0, 0, 0, 0); // Reset time to start of day
-    const dueDate = new Date(task.dueDate + 'T00:00:00');
-    const isOverdue = dueDate < today && !task.completed;
+    var dueDate = new Date(task.dueDate + 'T00:00:00');
+    var isOverdue = dueDate < today && !task.completed;
 
     // Format the date to be human-readable
-    const formattedDate = dueDate.toLocaleDateString('en-US', {
+    var formattedDate = dueDate.toLocaleDateString('en-US', {
       month: 'short',   // "Jul"
       day: 'numeric'    // "25"
     });
 
-    dueDateHTML = `
-      <span class="flex items-center gap-1 text-xs ${isOverdue ? 'text-red-400' : 'text-gray-400 dark:text-gray-500'}">
-        <!-- Calendar icon (SVG) -->
-        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-        </svg>
-        ${formattedDate}${isOverdue ? ' ⚠️' : ''}
-      </span>
-    `;
+    var overdueClass = isOverdue ? 'text-red-400' : 'text-gray-400 dark:text-gray-500';
+    var overdueIcon = isOverdue ? ' ⚠️' : '';
+
+    dueDateHTML = '<span class="flex items-center gap-1 text-xs ' + overdueClass + '">' +
+      '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
+        '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ' +
+              'd="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>' +
+      '</svg>' +
+      formattedDate + overdueIcon +
+    '</span>';
   }
 
   // Capitalize the first letter of priority
-  const priorityLabel = task.priority.charAt(0).toUpperCase() + task.priority.slice(1);
+  var priorityLabel = task.priority.charAt(0).toUpperCase() + task.priority.slice(1);
 
   // Build the complete HTML for this task card
-  taskEl.innerHTML = `
-    <!-- TOP ROW: Checkbox + Task Text + Action Buttons -->
-    <div class="flex items-center gap-3">
+  // Using string concatenation (+) instead of template literals for max compatibility
+  taskEl.innerHTML =
+    // TOP ROW: Checkbox + Task Text + Action Buttons
+    '<div class="flex items-center gap-3">' +
 
-      <!-- Checkbox to toggle completion -->
-      <input
-        type="checkbox"
-        class="custom-checkbox"
-        ${task.completed ? 'checked' : ''}
-        title="Mark as ${task.completed ? 'incomplete' : 'complete'}"
-      />
+      // Checkbox to toggle completion
+      '<input type="checkbox" class="custom-checkbox" ' +
+        (task.completed ? 'checked' : '') +
+        ' title="Mark as ' + (task.completed ? 'incomplete' : 'complete') + '" />' +
 
-      <!-- Task text (takes up remaining space with flex-1) -->
-      <span class="task-text flex-1 text-sm text-gray-800 dark:text-gray-200 break-words">
-        ${escapeHTML(task.text)}
-      </span>
+      // Task text
+      '<span class="task-text flex-1 text-sm text-gray-800 dark:text-gray-200 break-words">' +
+        escapeHTML(task.text) +
+      '</span>' +
 
-      <!-- Action buttons container -->
-      <div class="flex items-center gap-1 shrink-0">
+      // Action buttons
+      '<div class="flex items-center gap-1 shrink-0">' +
 
-        <!-- Edit button -->
-        <button class="edit-btn p-1.5 rounded-lg text-gray-400 hover:text-violet-400
-                       hover:bg-violet-500/10 transition-all duration-200"
-                title="Edit task">
-          <!-- Pencil icon (SVG) -->
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-          </svg>
-        </button>
+        // Edit button
+        '<button class="edit-btn p-1.5 rounded-lg text-gray-400 hover:text-violet-400 hover:bg-violet-500/10 transition-all duration-200" title="Edit task">' +
+          '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
+            '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ' +
+                  'd="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>' +
+          '</svg>' +
+        '</button>' +
 
-        <!-- Delete button -->
-        <button class="delete-btn p-1.5 rounded-lg text-gray-400 hover:text-red-400
-                       hover:bg-red-500/10 transition-all duration-200"
-                title="Delete task">
-          <!-- Trash icon (SVG) -->
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-          </svg>
-        </button>
-      </div>
-    </div>
+        // Delete button
+        '<button class="delete-btn p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10 transition-all duration-200" title="Delete task">' +
+          '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
+            '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ' +
+                  'd="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>' +
+          '</svg>' +
+        '</button>' +
 
-    <!-- BOTTOM ROW: Priority Badge + Category + Due Date -->
-    <div class="flex items-center gap-2 mt-3 flex-wrap">
+      '</div>' +
+    '</div>' +
 
-      <!-- Priority badge -->
-      <span class="${priorityClass} text-xs font-medium px-2 py-0.5 rounded-full">
-        ${priorityLabel}
-      </span>
+    // BOTTOM ROW: Priority Badge + Category + Due Date
+    '<div class="flex items-center gap-2 mt-3 flex-wrap">' +
 
-      <!-- Category tag -->
-      <span class="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1">
-        ${categoryEmoji}
-        <span class="capitalize">${task.category}</span>
-      </span>
+      // Priority badge
+      '<span class="' + priorityClass + ' text-xs font-medium px-2 py-0.5 rounded-full">' +
+        priorityLabel +
+      '</span>' +
 
-      <!-- Due date (only shown if set) -->
-      ${dueDateHTML}
+      // Category tag
+      '<span class="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1">' +
+        categoryEmoji +
+        '<span class="capitalize">' + task.category + '</span>' +
+      '</span>' +
 
-      <!-- Drag handle (grip icon) - pushed to the right with ml-auto -->
-      <span class="ml-auto cursor-grab text-gray-500 dark:text-gray-600 hover:text-gray-300 transition-colors"
-            title="Drag to reorder">
-        <!-- Grip dots icon -->
-        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-          <circle cx="9" cy="6" r="1.5"/>
-          <circle cx="15" cy="6" r="1.5"/>
-          <circle cx="9" cy="12" r="1.5"/>
-          <circle cx="15" cy="12" r="1.5"/>
-          <circle cx="9" cy="18" r="1.5"/>
-          <circle cx="15" cy="18" r="1.5"/>
-        </svg>
-      </span>
-    </div>
-  `;
+      // Due date (only shown if set)
+      dueDateHTML +
+
+      // Drag handle
+      '<span class="ml-auto cursor-grab text-gray-500 dark:text-gray-600 hover:text-gray-300 transition-colors" title="Drag to reorder">' +
+        '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">' +
+          '<circle cx="9" cy="6" r="1.5"/>' +
+          '<circle cx="15" cy="6" r="1.5"/>' +
+          '<circle cx="9" cy="12" r="1.5"/>' +
+          '<circle cx="15" cy="12" r="1.5"/>' +
+          '<circle cx="9" cy="18" r="1.5"/>' +
+          '<circle cx="15" cy="18" r="1.5"/>' +
+        '</svg>' +
+      '</span>' +
+
+    '</div>';
 
   // --- ATTACH EVENT LISTENERS ---
   // We need to tell each button what to do when clicked
 
   // Checkbox: Toggle task completion
-  const checkbox = taskEl.querySelector('.custom-checkbox');
+  var checkbox = taskEl.querySelector('.custom-checkbox');
   checkbox.addEventListener('change', function() {
     toggleTask(task.id);
   });
 
   // Edit button: Switch to edit mode
-  const editBtn = taskEl.querySelector('.edit-btn');
+  var editBtn = taskEl.querySelector('.edit-btn');
   editBtn.addEventListener('click', function() {
     startEditing(task, taskEl);
   });
 
   // Delete button: Remove the task
-  const deleteBtn = taskEl.querySelector('.delete-btn');
+  var deleteBtn = taskEl.querySelector('.delete-btn');
   deleteBtn.addEventListener('click', function() {
     // Add a fade-out animation before deleting
     taskEl.style.transform = 'scale(0.95)';
@@ -525,8 +493,6 @@ function createTaskElement(task) {
   });
 
   // --- DRAG & DROP EVENT LISTENERS ---
-  // These are explained in detail in Section 7
-
   taskEl.addEventListener('dragstart', function(e) {
     handleDragStart(e, task.id);
   });
@@ -560,10 +526,10 @@ function createTaskElement(task) {
  */
 function startEditing(task, taskEl) {
   // Find the text element
-  const textEl = taskEl.querySelector('.task-text');
+  var textEl = taskEl.querySelector('.task-text');
 
   // Replace the text with an input field
-  const input = document.createElement('input');
+  var input = document.createElement('input');
   input.type = 'text';
   input.value = task.text;
   input.className = 'flex-1 bg-transparent border border-violet-500/50 rounded-lg px-3 py-1 text-sm text-gray-800 dark:text-white outline-none focus:border-violet-400 transition-colors';
@@ -580,8 +546,13 @@ function startEditing(task, taskEl) {
    * 1. Presses Enter
    * 2. Clicks away (blur event)
    */
+  var saved = false; // Prevent double-save
+
   function saveEdit() {
-    const newText = input.value.trim();
+    if (saved) return; // Don't save twice
+    saved = true;
+
+    var newText = input.value.trim();
 
     if (newText !== '') {
       editTask(task.id, newText);
@@ -598,6 +569,7 @@ function startEditing(task, taskEl) {
     }
     // Cancel on Escape key
     if (e.key === 'Escape') {
+      saved = true; // Prevent blur from saving
       renderTasks(); // Re-render without saving
     }
   });
@@ -618,7 +590,7 @@ function startEditing(task, taskEl) {
  * @returns {string} - The escaped text
  */
 function escapeHTML(text) {
-  const div = document.createElement('div');
+  var div = document.createElement('div');
   div.textContent = text; // textContent auto-escapes HTML
   return div.innerHTML;   // innerHTML gives us the escaped version
 }
@@ -628,9 +600,9 @@ function escapeHTML(text) {
  * Update the stats bar with current counts.
  */
 function updateStats() {
-  const total = tasks.length;
-  const completed = tasks.filter(function(t) { return t.completed; }).length;
-  const active = total - completed;
+  var total = tasks.length;
+  var completed = tasks.filter(function(t) { return t.completed; }).length;
+  var active = total - completed;
 
   totalCount.textContent = total;
   activeCount.textContent = active;
@@ -693,15 +665,15 @@ function handleDrop(e, targetId) {
   if (draggedTaskId === targetId) return;
 
   // Find the positions of the dragged and target tasks
-  const draggedIndex = tasks.findIndex(function(t) { return t.id === draggedTaskId; });
-  const targetIndex = tasks.findIndex(function(t) { return t.id === targetId; });
+  var draggedIndex = tasks.findIndex(function(t) { return t.id === draggedTaskId; });
+  var targetIndex = tasks.findIndex(function(t) { return t.id === targetId; });
 
   // If both tasks exist, reorder them
   if (draggedIndex !== -1 && targetIndex !== -1) {
     // Remove the dragged task from its current position
     // Array.splice(index, 1) removes 1 item at the given index
     // and returns an array of removed items
-    const [draggedTask] = tasks.splice(draggedIndex, 1);
+    var draggedTask = tasks.splice(draggedIndex, 1)[0];
 
     // Insert it at the target position
     // Array.splice(index, 0, item) inserts an item at the given index
@@ -748,10 +720,10 @@ function handleDragEnd() {
  */
 function toggleTheme() {
   // Get the <html> element
-  const html = document.documentElement;
+  var html = document.documentElement;
 
   // Check if dark mode is currently active
-  const isDark = html.classList.contains('dark');
+  var isDark = html.classList.contains('dark');
 
   if (isDark) {
     // Switch to LIGHT mode
@@ -772,8 +744,8 @@ function toggleTheme() {
  * Apply the saved theme when the app loads.
  */
 function applyTheme() {
-  const theme = loadTheme();
-  const html = document.documentElement;
+  var theme = loadTheme();
+  var html = document.documentElement;
 
   if (theme === 'light') {
     html.classList.remove('dark');
@@ -788,126 +760,158 @@ function applyTheme() {
 
 
 // ============================================
-// SECTION 9: EVENT LISTENERS
+// SECTION 9 & 10: INITIALIZATION
 // ============================================
-// Event listeners connect user actions (clicks, typing)
-// to our JavaScript functions.
+// Everything starts here!
 //
-// Syntax: element.addEventListener('eventType', functionToRun)
+// We grab DOM references and attach event listeners
+// INSIDE this function to make sure the HTML is fully
+// loaded before we try to access any elements.
 //
-// Common event types:
-// - 'click'   → when the user clicks
-// - 'submit'  → when a form is submitted
-// - 'input'   → when the user types in an input field
-// - 'change'  → when a dropdown selection changes
+// WHY IS THIS IMPORTANT?
+// If we try to find an element (getElementById) before
+// the HTML is loaded, it returns NULL. Then calling
+// null.addEventListener() throws an error and BREAKS
+// the entire script — nothing works after that!
 
-// --- FORM SUBMISSION ---
-// When the user submits the "Add Task" form
-taskForm.addEventListener('submit', function(event) {
-  // Prevent the default form behavior (which reloads the page)
-  event.preventDefault();
-
-  // Get the values from the form inputs
-  const text = taskInput.value.trim();        // .trim() removes whitespace
-  const priority = prioritySelect.value;
-  const category = categorySelect.value;
-  const dueDate = dueDateInput.value;
-
-  // Only add the task if the text is not empty
-  if (text !== '') {
-    addTask(text, priority, category, dueDate);
-
-    // Clear the form inputs after adding
-    taskInput.value = '';
-    dueDateInput.value = '';
-    // Keep priority and category at their current values (convenience)
-
-    // Focus back on the text input for quick entry
-    taskInput.focus();
-  }
-});
-
-// --- SEARCH ---
-// Filter tasks as the user types in the search bar
-searchInput.addEventListener('input', function(event) {
-  // event.target.value is whatever the user has typed
-  filters.search = event.target.value;
-  renderTasks();
-});
-
-// --- FILTER DROPDOWNS ---
-// When the user changes any filter dropdown, update filters and re-render
-
-filterStatus.addEventListener('change', function(event) {
-  filters.status = event.target.value;
-  renderTasks();
-});
-
-filterPriority.addEventListener('change', function(event) {
-  filters.priority = event.target.value;
-  renderTasks();
-});
-
-filterCategory.addEventListener('change', function(event) {
-  filters.category = event.target.value;
-  renderTasks();
-});
-
-// --- THEME TOGGLE BUTTON ---
-themeToggle.addEventListener('click', toggleTheme);
-
-// --- CLEAR COMPLETED BUTTON ---
-clearCompletedBtn.addEventListener('click', function() {
-  // Only show confirm if there are completed tasks
-  const completedTasks = tasks.filter(function(t) { return t.completed; });
-
-  if (completedTasks.length > 0) {
-    clearCompleted();
-  }
-});
-
-
-// ============================================
-// SECTION 10: INITIALIZATION
-// ============================================
-// This code runs when the page first loads.
-// It sets up the app by:
-// 1. Loading saved tasks from localStorage
-// 2. Applying the saved theme
-// 3. Rendering all tasks to the screen
-
-/**
- * Initialize the app.
- * This function runs once when the page loads.
- */
 function initApp() {
-  // Load saved data
+
+  // ---- STEP 1: Grab DOM References ----
+  // document.getElementById() finds an HTML element by its id.
+  // We store references so we can use them throughout the app.
+
+  // Form elements (where user adds new tasks)
+  taskForm = document.getElementById('task-form');
+  taskInput = document.getElementById('task-input');
+  prioritySelect = document.getElementById('priority-select');
+  categorySelect = document.getElementById('category-select');
+  dueDateInput = document.getElementById('due-date-input');
+
+  // Task display area
+  taskList = document.getElementById('task-list');
+  emptyState = document.getElementById('empty-state');
+
+  // Filter elements
+  searchInput = document.getElementById('search-input');
+  filterStatus = document.getElementById('filter-status');
+  filterPriority = document.getElementById('filter-priority');
+  filterCategory = document.getElementById('filter-category');
+
+  // Stats display
+  totalCount = document.getElementById('total-count');
+  activeCount = document.getElementById('active-count');
+  completedCount = document.getElementById('completed-count');
+
+  // Action buttons
+  themeToggle = document.getElementById('theme-toggle');
+  clearCompletedBtn = document.getElementById('clear-completed');
+
+
+  // ---- STEP 2: Attach Event Listeners ----
+  // Event listeners connect user actions (clicks, typing)
+  // to our JavaScript functions.
+  //
+  // Syntax: element.addEventListener('eventType', functionToRun)
+
+  // --- FORM SUBMISSION ---
+  // When the user submits the "Add Task" form
+  taskForm.addEventListener('submit', function(event) {
+    // Prevent the default form behavior (which reloads the page!)
+    event.preventDefault();
+
+    // Get the values from the form inputs
+    var text = taskInput.value.trim();        // .trim() removes whitespace
+    var priority = prioritySelect.value;
+    var category = categorySelect.value;
+    var dueDate = dueDateInput.value;
+
+    // Only add the task if the text is not empty
+    if (text !== '') {
+      addTask(text, priority, category, dueDate);
+
+      // Clear the form inputs after adding
+      taskInput.value = '';
+      dueDateInput.value = '';
+      // Keep priority and category at their current values (convenience)
+
+      // Focus back on the text input for quick entry
+      taskInput.focus();
+    }
+  });
+
+  // --- SEARCH ---
+  // Filter tasks as the user types in the search bar
+  searchInput.addEventListener('input', function(event) {
+    // event.target.value is whatever the user has typed
+    filters.search = event.target.value;
+    renderTasks();
+  });
+
+  // --- FILTER DROPDOWNS ---
+  // When the user changes any filter dropdown, update filters and re-render
+  filterStatus.addEventListener('change', function(event) {
+    filters.status = event.target.value;
+    renderTasks();
+  });
+
+  filterPriority.addEventListener('change', function(event) {
+    filters.priority = event.target.value;
+    renderTasks();
+  });
+
+  filterCategory.addEventListener('change', function(event) {
+    filters.category = event.target.value;
+    renderTasks();
+  });
+
+  // --- THEME TOGGLE BUTTON ---
+  themeToggle.addEventListener('click', toggleTheme);
+
+  // --- CLEAR COMPLETED BUTTON ---
+  clearCompletedBtn.addEventListener('click', function() {
+    // Only clear if there are completed tasks
+    var completedTasks = tasks.filter(function(t) { return t.completed; });
+
+    if (completedTasks.length > 0) {
+      clearCompleted();
+    }
+  });
+
+
+  // ---- STEP 3: Load Data & Render ----
+
+  // Load saved tasks from localStorage
   loadTasks();
 
-  // Apply saved theme
+  // Apply saved theme (dark or light)
   applyTheme();
 
-  // Display all tasks
+  // Display all tasks on the screen
   renderTasks();
 
   // Set today's date as the minimum for the date picker
   // (you can't set a due date in the past)
-  const today = new Date().toISOString().split('T')[0]; // Format: "2026-07-25"
+  var today = new Date().toISOString().split('T')[0]; // Format: "2026-07-25"
   dueDateInput.min = today;
 
-  // Log a welcome message to the console
+  // Log a welcome message to the console (open DevTools → Console to see it)
   console.log('✅ TaskFlow initialized with', tasks.length, 'tasks');
 }
+
 
 // ============================================
 // START THE APP!
 // ============================================
-// DOMContentLoaded fires when the HTML is fully loaded.
-// We wait for this to ensure all HTML elements exist
-// before we try to access them with JavaScript.
+// We check if the DOM is already loaded (in case our script
+// runs late), otherwise we wait for DOMContentLoaded.
 //
-// NOTE: Since our <script> tag is at the bottom of the HTML
-// (just before </body>), the DOM is already loaded when
-// this script runs. But it's good practice to use this
-// event listener anyway for safety.
-document.addEventListener('DOMContentLoaded', initApp);
+// This ensures initApp() ALWAYS runs, no matter when
+// the browser loads our script.
+
+if (document.readyState === 'loading') {
+  // DOM is still loading → wait for it
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  // DOM is already loaded → run immediately
+  initApp();
+}
