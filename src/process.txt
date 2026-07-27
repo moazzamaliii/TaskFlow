@@ -1,0 +1,9 @@
+first of all run npm init -y to craete package.json
+
+
+npm install tailwindcss @tailwindcss/cli
+
+then craeted input.css and rpasted the text : @import "tailwindcss";  in it
+
+then created output.css 
+npx @tailwindcss/cli -i ./src/input.css -o ./src/output.css --watch

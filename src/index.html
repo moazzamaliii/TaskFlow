@@ -1,0 +1,484 @@
+<!doctype html>
+<html class="dark" lang="en">
+<!--
+  ============================================
+  TASK MANAGER - index.html
+  ============================================
+  This is the main HTML file for our Task Manager app.
+  
+  WHAT YOU'LL LEARN:
+  - HTML5 semantic structure
+  - Tailwind CSS utility classes
+  - How to build a responsive layout
+  - SVG icons (inline)
+  - Form elements (input, select, button)
+  
+  STRUCTURE:
+  1. <head>   → Meta info, fonts, CSS
+  2. <body>   → The visible page
+     ├── Background Effects (decorative blurred circles)
+     ├── Header (title + theme toggle)
+     ├── Add Task Form (input fields + button)
+     ├── Filters Bar (search + dropdowns)
+     ├── Stats Bar (total, active, completed counts)
+     ├── Task List (where tasks appear)
+     ├── Empty State (shown when no tasks exist)
+     ├── Footer (clear completed button)
+     └── <script> tag (loads our JavaScript)
+  ============================================
+-->
+
+<head>
+  <!-- Character encoding (UTF-8 supports all languages and emojis) -->
+  <meta charset="UTF-8">
+
+  <!-- Makes the page responsive on mobile devices -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- SEO: Page title (shown in browser tab) -->
+  <title>TaskFlow — Task Manager</title>
+
+  <!-- SEO: Description for search engines -->
+  <meta name="description"
+    content="MTZ is a beautiful task manager app. Add, edit, organize, and track your tasks with priorities, categories, and due dates.">
+
+  <!-- ============================================
+       FAVICON
+       ============================================
+       The favicon is the small icon shown in the browser tab
+       next to the page title. It also appears in bookmarks
+       and browser history.
+       
+       "type" tells the browser what image format it is.
+       We use a .jpg image with the ✨ sparkle icon.
+  -->
+  <link rel="icon" type="image/jpeg" href="./favicon.jpg">
+  <!-- Apple touch icon (used when saving to iPhone home screen) -->
+  <link rel="apple-touch-icon" href="./favicon.jpg">
+
+  <!-- ============================================
+       OPEN GRAPH (OG) META TAGS
+       ============================================
+       Open Graph tags control how your page looks when
+       shared on social media (Facebook, LinkedIn, Discord, etc.)
+       
+       Without these tags, shared links look plain and boring.
+       With them, your link shows a beautiful preview card!
+       
+       og:title       → The title shown in the preview
+       og:description → The description below the title
+       og:image       → The image shown in the preview card
+       og:type        → Type of content (website, article, etc.)
+       og:url         → The canonical URL of the page
+  -->
+  <meta property="og:title" content="TaskFlow — Task Manager">
+  <meta property="og:description" content="A beautiful task manager app. Add, edit, organize, and track your tasks with priorities, categories, and due dates.">
+  <meta property="og:image" content="./og-image.jpg">
+  <meta property="og:type" content="website">
+
+  <!-- ============================================
+       TWITTER CARD META TAGS
+       ============================================
+       Similar to Open Graph, but specifically for Twitter/X.
+       
+       "summary_large_image" shows a big preview image
+       instead of a small thumbnail.
+  -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TaskFlow — Task Manager">
+  <meta name="twitter:description" content="A beautiful task manager app. Manage your tasks with style.">
+  <meta name="twitter:image" content="./og-image.jpg">
+
+  <!-- Google Fonts: Inter — A clean, modern font used by top companies -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Our compiled Tailwind CSS -->
+  <link href="./output.css" rel="stylesheet">
+</head>
+
+<!--
+  BODY CLASSES EXPLAINED:
+  - min-h-screen    → Minimum height = full screen
+  - bg-gray-100     → Light mode background color
+  - dark:bg-gray-950 → Dark mode background (very dark)
+  - text-gray-800   → Light mode text color
+  - dark:text-white  → Dark mode text color
+  - transition-colors duration-500 → Smooth color change when toggling theme
+  - overflow-x-hidden → Prevent horizontal scroll from background effects
+-->
+
+<body
+  class="min-h-screen bg-gray-100 dark:bg-gray-950 text-gray-800 dark:text-white transition-colors duration-500 overflow-x-hidden"
+  style="font-family: 'Inter', sans-serif;">
+
+  <!-- ============================================
+       BACKGROUND EFFECTS
+       ============================================
+       These are decorative blurred circles that create
+       a soft gradient glow behind the content.
+       
+       - "fixed inset-0" = covers the entire screen
+       - "pointer-events-none" = users can't click on them
+       - "blur-[120px]" = heavily blurred for a soft glow
+       - They're positioned with absolute positioning
+  -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+    <!-- Top-left purple glow -->
+    <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-violet-500/20 dark:bg-violet-600/15 blur-[120px]">
+    </div>
+    <!-- Bottom-right pink glow -->
+    <div
+      class="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-fuchsia-500/20 dark:bg-fuchsia-600/15 blur-[120px]">
+    </div>
+    <!-- Center subtle blue glow -->
+    <div
+      class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-blue-500/5 dark:bg-blue-500/5 blur-[150px]">
+    </div>
+  </div>
+
+
+  <!-- ============================================
+       MAIN CONTAINER
+       ============================================
+       - "relative z-10" = appears ABOVE the background effects
+       - "max-w-2xl" = maximum width of 672px (keeps content readable)
+       - "mx-auto" = centers the container horizontally
+       - "px-4 py-8" = padding on sides and top/bottom
+  -->
+  <div class="relative z-10 max-w-2xl mx-auto px-4 py-8 fade-in">
+
+
+    <!-- ========================================
+         HEADER SECTION
+         ========================================
+         Contains the app title and theme toggle button.
+         
+         "flex items-center justify-between"
+         = items in a row, vertically centered, spread apart
+    -->
+    <header class="flex items-center justify-between mb-8">
+
+      <!-- App title and subtitle -->
+      <div>
+        <!--
+          Gradient text effect:
+          - bg-gradient-to-r = gradient going left to right
+          - from-violet-400 to-fuchsia-400 = purple to pink
+          - bg-clip-text = clip gradient to text shape
+          - text-transparent = make text color transparent (shows gradient)
+        -->
+        <h1 class="text-3xl font-bold bg-gradient-to-r from-violet-400 to-fuchsia-400 bg-clip-text text-transparent">
+          ✨ TaskFlow — Task Manager
+        </h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          Manage your tasks with style
+        </p>
+      </div>
+
+      <!-- Theme toggle button (dark/light mode switch) -->
+      <button id="theme-toggle" class="w-11 h-11 rounded-xl glass flex items-center justify-center
+                     text-xl hover:scale-110 transition-all duration-300
+                     hover:shadow-lg hover:shadow-violet-500/20" title="Toggle dark/light mode"
+        aria-label="Toggle dark or light mode">
+        ☀️
+      </button>
+    </header>
+
+
+    <!-- ========================================
+         ADD TASK FORM
+         ========================================
+         This form lets users create new tasks.
+         
+         - <form> wraps all inputs so we can handle 'submit' event
+         - id="task-form" lets JavaScript find this element
+         - "glass rounded-2xl p-6" applies the frosted glass style
+    -->
+    <form id="task-form" class="glass rounded-2xl p-6 mb-6">
+
+      <!-- Form title -->
+      <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-4 flex items-center gap-2">
+        <!-- Plus icon -->
+        <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Add New Task
+      </h2>
+
+      <!-- Task name input field -->
+      <!--
+        INPUT CLASSES EXPLAINED:
+        - w-full = take up full width
+        - bg-white/5 = very subtle white background (5% opacity)
+        - dark:bg-white/5 = same in dark mode
+        - border border-white/10 = thin, subtle border
+        - rounded-xl = rounded corners
+        - px-4 py-3 = padding inside the input
+        - text-sm = small text size
+        - placeholder:text-gray-500 = gray placeholder text
+        - outline-none = remove default blue outline
+        - focus:border-violet-500 = purple border when focused
+        - transition-colors = smooth border color change
+      -->
+      <input id="task-input" type="text" placeholder="What do you need to do? ✍️" required class="w-full bg-white/10 dark:bg-white/5 border border-gray-200 dark:border-white/10
+                    rounded-xl px-4 py-3 text-sm text-gray-800 dark:text-white
+                    placeholder:text-gray-400 dark:placeholder:text-gray-500
+                    outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20
+                    transition-all duration-300 mb-4" autocomplete="off" />
+
+      <!--
+        OPTIONS ROW: Priority, Category, Due Date
+        
+        "grid grid-cols-1 sm:grid-cols-3 gap-3"
+        = 1 column on mobile, 3 columns on small screens and up
+        This makes the form responsive!
+      -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+
+        <!-- Priority dropdown -->
+        <!--
+          SELECT ELEMENT: Lets users choose from a list of options.
+          Each <option> is one choice in the dropdown.
+        -->
+        <select id="priority-select" class="bg-white/10 dark:bg-white/5 border border-gray-200 dark:border-white/10
+                       rounded-xl px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300
+                       outline-none focus:border-violet-500 transition-colors cursor-pointer
+                       appearance-none" title="Select priority">
+          <option value="low">🟢 Low Priority</option>
+          <option value="medium" selected>🟡 Medium Priority</option>
+          <option value="high">🔴 High Priority</option>
+        </select>
+
+        <!-- Category dropdown -->
+        <select id="category-select" class="bg-white/10 dark:bg-white/5 border border-gray-200 dark:border-white/10
+                       rounded-xl px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300
+                       outline-none focus:border-violet-500 transition-colors cursor-pointer
+                       appearance-none" title="Select category">
+          <option value="personal">👤 Personal</option>
+          <option value="work" selected>💼 Work</option>
+          <option value="health">💪 Health</option>
+          <option value="education">📚 Education</option>
+        </select>
+
+        <!-- Due date picker -->
+        <!--
+          input type="date" shows a calendar popup.
+          The "min" attribute is set by JavaScript to today's date.
+        -->
+        <input id="due-date-input" type="date" class="bg-white/10 dark:bg-white/5 border border-gray-200 dark:border-white/10
+                      rounded-xl px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300
+                      outline-none focus:border-violet-500 transition-colors cursor-pointer"
+          title="Set due date (optional)" />
+      </div>
+
+      <!-- Submit button -->
+      <!--
+        BUTTON CLASSES:
+        - w-full = full width
+        - bg-gradient-to-r from-violet-600 to-fuchsia-600 = purple-pink gradient
+        - hover:from-violet-500 hover:to-fuchsia-500 = lighter on hover
+        - text-white font-semibold = white bold text
+        - py-3 rounded-xl = padding and rounded corners
+        - shadow-lg shadow-violet-500/25 = purple glow shadow
+        - hover:shadow-violet-500/40 = stronger glow on hover
+        - active:scale-[0.98] = slight shrink when clicked
+        - transition-all duration-300 = smooth animation
+      -->
+      <button type="submit" class="w-full bg-gradient-to-r from-violet-600 to-fuchsia-600
+                     hover:from-violet-500 hover:to-fuchsia-500
+                     text-white font-semibold py-3 rounded-xl
+                     shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40
+                     active:scale-[0.98] transition-all duration-300
+                     flex items-center justify-center gap-2">
+        <!-- Plus circle icon -->
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Add Task
+      </button>
+    </form>
+
+
+    <!-- ========================================
+         FILTERS SECTION
+         ========================================
+         Lets users search and filter their tasks.
+         All filtering happens in JavaScript (app.js).
+    -->
+    <div class="glass rounded-2xl p-4 mb-6">
+
+      <!-- Search input with icon -->
+      <div class="relative mb-3">
+        <!-- Search icon (positioned inside the input) -->
+        <!--
+          "absolute left-3 top-1/2 -translate-y-1/2"
+          = place the icon inside the input, vertically centered
+        -->
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor"
+          viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+
+        <!-- Search text input (with left padding for the icon) -->
+        <input id="search-input" type="text" placeholder="Search tasks..." class="w-full bg-white/10 dark:bg-white/5 border border-gray-200 dark:border-white/10
+                      rounded-xl pl-10 pr-4 py-2.5 text-sm text-gray-800 dark:text-white
+                      placeholder:text-gray-400 dark:placeholder:text-gray-500
+                      outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20
+                      transition-all duration-300" />
+      </div>
+
+      <!-- Filter dropdowns row -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+        <!-- Status filter (All / Active / Completed) -->
+        <select id="filter-status" class="bg-white/10 dark:bg-white/5 border border-gray-200 dark:border-white/10
+                       rounded-xl px-3 py-2 text-sm text-gray-700 dark:text-gray-300
+                       outline-none focus:border-violet-500 transition-colors cursor-pointer
+                       appearance-none" title="Filter by status">
+          <option value="all">📋 All Tasks</option>
+          <option value="active">⏳ Active</option>
+          <option value="completed">✅ Completed</option>
+        </select>
+
+        <!-- Priority filter -->
+        <select id="filter-priority" class="bg-white/10 dark:bg-white/5 border border-gray-200 dark:border-white/10
+                       rounded-xl px-3 py-2 text-sm text-gray-700 dark:text-gray-300
+                       outline-none focus:border-violet-500 transition-colors cursor-pointer
+                       appearance-none" title="Filter by priority">
+          <option value="all">🎯 All Priorities</option>
+          <option value="low">🟢 Low</option>
+          <option value="medium">🟡 Medium</option>
+          <option value="high">🔴 High</option>
+        </select>
+
+        <!-- Category filter -->
+        <select id="filter-category" class="bg-white/10 dark:bg-white/5 border border-gray-200 dark:border-white/10
+                       rounded-xl px-3 py-2 text-sm text-gray-700 dark:text-gray-300
+                       outline-none focus:border-violet-500 transition-colors cursor-pointer
+                       appearance-none" title="Filter by category">
+          <option value="all">🏷️ All Categories</option>
+          <option value="work">💼 Work</option>
+          <option value="personal">👤 Personal</option>
+          <option value="health">💪 Health</option>
+          <option value="education">📚 Education</option>
+        </select>
+      </div>
+    </div>
+
+
+    <!-- ========================================
+         STATS BAR
+         ========================================
+         Shows the count of total, active, and completed tasks.
+         These numbers are updated by JavaScript.
+         
+         "grid grid-cols-3 gap-3"
+         = 3 equal columns with a gap between them
+    -->
+    <div class="grid grid-cols-3 gap-3 mb-6">
+
+      <!-- Total tasks count -->
+      <div class="glass rounded-xl p-3 text-center">
+        <p class="text-2xl font-bold text-violet-400" id="total-count">0</p>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Total</p>
+      </div>
+
+      <!-- Active tasks count -->
+      <div class="glass rounded-xl p-3 text-center">
+        <p class="text-2xl font-bold text-blue-400" id="active-count">0</p>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Active</p>
+      </div>
+
+      <!-- Completed tasks count -->
+      <div class="glass rounded-xl p-3 text-center">
+        <p class="text-2xl font-bold text-emerald-400" id="completed-count">0</p>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Completed</p>
+      </div>
+    </div>
+
+
+    <!-- ========================================
+         TASK LIST
+         ========================================
+         This is where all the task cards appear.
+         
+         JavaScript populates this div dynamically.
+         Each task card is created by createTaskElement()
+         in app.js and appended here.
+         
+         - "space-y-3" = 12px gap between each task card
+         - "custom-scrollbar" = our themed scrollbar
+         - "max-h-[60vh] overflow-y-auto" = scrollable if too many tasks
+    -->
+    <div id="task-list" class="space-y-3 mb-6 custom-scrollbar max-h-[60vh] overflow-y-auto pr-1">
+      <!-- Task cards are dynamically inserted here by JavaScript -->
+    </div>
+
+
+    <!-- ========================================
+         EMPTY STATE
+         ========================================
+         Shown when there are no tasks (or no tasks match filters).
+         Hidden by default ("hidden" class).
+         JavaScript toggles visibility.
+    -->
+    <div id="empty-state" class="glass rounded-2xl p-12 text-center mb-6 hidden">
+      <!-- Animated clipboard icon -->
+      <div class="text-6xl mb-4 float-animation">📋</div>
+      <h3 class="text-lg font-semibold text-gray-600 dark:text-gray-300 mb-2">
+        No tasks yet!
+      </h3>
+      <p class="text-sm text-gray-400 dark:text-gray-500">
+        Add your first task above to get started ✨
+      </p>
+    </div>
+
+
+    <!-- ========================================
+         FOOTER
+         ========================================
+         Contains the "Clear Completed" button.
+    -->
+    <div class="flex justify-center">
+      <button id="clear-completed" class="glass rounded-xl px-6 py-2.5 text-sm text-gray-500 dark:text-gray-400
+                     hover:text-red-400 hover:border-red-500/30
+                     transition-all duration-300 flex items-center gap-2
+                     hover:shadow-lg hover:shadow-red-500/10">
+        <!-- Trash icon -->
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+        Clear Completed
+      </button>
+    </div>
+
+
+    <!-- Footer credits -->
+    <p class="text-center text-xs text-gray-500 dark:text-gray-600 mt-8">
+      Built with 💜 by Moazzam Ali ; 
+    </p>
+
+  </div><!-- end main container -->
+
+
+  <!--
+    SCRIPT TAG
+    ==========
+    Load our JavaScript file LAST (just before </body>).
+    
+    WHY at the bottom?
+    Because the browser reads HTML top-to-bottom.
+    If we put the script in <head>, JavaScript would run
+    BEFORE the HTML elements exist, causing errors.
+    By placing it here, all HTML elements are already loaded.
+  -->
+  <script src="./app.js"></script>
+
+</body>
+
+</html>

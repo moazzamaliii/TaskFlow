@@ -1,0 +1,268 @@
+/* ============================================
+   TASK MANAGER - Custom Styles (input.css)
+   ============================================
+   This file is the ENTRY POINT for Tailwind CSS.
+   
+   HOW IT WORKS:
+   1. "@import tailwindcss" loads ALL of Tailwind's utility classes
+   2. We add our OWN custom styles below for things
+      Tailwind can't do alone (like glassmorphism)
+   3. Tailwind CLI compiles this file → output.css
+   
+   COMMAND TO COMPILE:
+   npx @tailwindcss/cli -i ./src/input.css -o ./src/output.css --watch
+   ============================================ */
+
+/* Step 1: Import Tailwind CSS (this gives us all utility classes) */
+@import "tailwindcss";
+
+/* Step 2: Tell Tailwind to use class-based dark mode
+   Instead of using the user's OS preference,
+   we toggle dark mode by adding/removing the "dark" class on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+
+/* ============================================
+   GLASS EFFECT (Glassmorphism)
+   ============================================
+   Glassmorphism creates a "frosted glass" look.
+   
+   HOW IT WORKS:
+   - Semi-transparent background (rgba with low alpha)
+   - backdrop-filter: blur() blurs whatever is BEHIND the element
+   - A subtle border to define the edges
+   
+   This is one of the most popular modern UI design trends! */
+
+.glass {
+  /* Semi-transparent white background (5% opacity) */
+  background: rgba(255, 255, 255, 0.05);
+
+  /* Blur the background behind this element by 16px */
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px); /* Safari support */
+
+  /* Thin semi-transparent border for definition */
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* In LIGHT MODE, the glass needs to be more opaque
+   because the background is lighter */
+.light-mode .glass {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+}
+
+
+/* ============================================
+   CUSTOM SCROLLBAR
+   ============================================
+   The default browser scrollbar looks ugly.
+   We replace it with a thin, themed scrollbar.
+   
+   NOTE: These only work in Chrome/Edge/Safari.
+   Firefox has its own scrollbar-width property. */
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px; /* Make it thin */
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent; /* Hide the track */
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  /* Purple scrollbar thumb to match our theme */
+  background: rgba(139, 92, 246, 0.3);
+  border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.5);
+}
+
+/* Firefox scrollbar styling */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(139, 92, 246, 0.3) transparent;
+}
+
+
+/* ============================================
+   DRAG & DROP STYLES
+   ============================================
+   When users drag tasks to reorder them,
+   we need visual feedback to show:
+   1. Which task is being dragged (dragging)
+   2. Where it will be dropped (drag-over) */
+
+/* The task being dragged becomes semi-transparent */
+.dragging {
+  opacity: 0.4;
+  transform: scale(0.98);
+}
+
+/* A purple line appears above the drop target */
+.drag-over {
+  border-top: 3px solid #8b5cf6 !important;
+  padding-top: 3px;
+}
+
+
+/* ============================================
+   CUSTOM CHECKBOX
+   ============================================
+   The default HTML checkbox is boring.
+   We create a custom one with:
+   - Rounded corners
+   - Purple gradient when checked
+   - A white checkmark
+   
+   HOW IT WORKS:
+   - "appearance: none" removes the default checkbox look
+   - We style it from scratch with CSS
+   - "::after" adds the checkmark when checked */
+
+.custom-checkbox {
+  /* Remove default browser checkbox appearance */
+  appearance: none;
+  -webkit-appearance: none;
+
+  /* Size and shape */
+  width: 22px;
+  height: 22px;
+  min-width: 22px; /* Prevent shrinking in flexbox */
+  border: 2px solid rgba(139, 92, 246, 0.4);
+  border-radius: 6px;
+  cursor: pointer;
+
+  /* Smooth animation when checking/unchecking */
+  transition: all 0.3s ease;
+
+  /* Needed for positioning the checkmark */
+  position: relative;
+}
+
+/* Hover effect - brighter border */
+.custom-checkbox:hover {
+  border-color: rgba(139, 92, 246, 0.8);
+}
+
+/* When the checkbox IS checked */
+.custom-checkbox:checked {
+  /* Purple gradient background */
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  border-color: #8b5cf6;
+}
+
+/* The checkmark symbol (appears only when checked) */
+.custom-checkbox:checked::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+
+/* ============================================
+   TASK COMPLETION STYLE
+   ============================================
+   When a task is completed, its text gets:
+   - A line through it (strikethrough)
+   - Reduced opacity (faded out) */
+
+.task-completed .task-text {
+  text-decoration: line-through;
+  opacity: 0.4;
+}
+
+
+/* ============================================
+   PRIORITY BADGE COLORS
+   ============================================
+   Each priority level has a distinct color
+   so users can quickly scan importance. */
+
+.priority-low {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+}
+
+.priority-medium {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+}
+
+.priority-high {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+
+/* ============================================
+   FORM INPUT STYLES
+   ============================================
+   Custom styles for inputs, selects, and buttons
+   that Tailwind doesn't fully cover */
+
+/* Remove the default date input icon color in dark mode */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.7);
+  cursor: pointer;
+}
+
+/* Light mode fix for date picker */
+.light-mode input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: none;
+}
+
+
+/* ============================================
+   ANIMATIONS
+   ============================================
+   Smooth animations make the UI feel alive!
+   
+   @keyframes defines the animation steps.
+   Then we apply it with a class. */
+
+/* Slide in from below when a new task appears */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.task-enter {
+  animation: slideIn 0.3s ease-out;
+}
+
+/* Fade in animation for the whole page */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* Pulse animation for the empty state icon */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.float-animation {
+  animation: float 3s ease-in-out infinite;
+}
